@@ -76,10 +76,49 @@ header p{max-width:620px}
 .pass-hint{text-align:center;color:#a99ac4;font-size:11px;margin-top:12px}
 @media(max-width:700px){.game-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.game-pick{min-height:105px}}
 @media(max-width:420px){.wrap{padding:15px 12px 30px}.players{gap:8px}.player-card{padding:10px}.player-card input{font-size:14px}.game-shell,.player-setup{padding:13px}.board-area{min-height:225px;padding:8px}}
+
+.online-panel{margin:0 0 18px;padding:18px;border:1px solid #d6b8ff55;border-radius:23px;background:linear-gradient(135deg,#342852ed,#17213bed);box-shadow:0 18px 50px #08071355}
+.online-top,.signed-line,.room-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.online-top h2{font-size:21px;margin:5px 0 0}.online-pill{font-size:11px;color:#d9caff;border:1px solid #ffffff2a;border-radius:30px;padding:7px 10px}
+.online-copy{font-size:12px;color:#c6b8df;line-height:1.5;margin:10px 0}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.auth-grid label{font-size:11px;color:#d7c9ed;display:grid;gap:6px}
+.auth-grid input,.join-line input{width:100%;min-width:0;border:1px solid #ffffff2a;border-radius:11px;background:#100d20;color:#fff;padding:11px;font:inherit;font-size:13px}
+.online-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.join-line{display:flex;gap:8px;margin-top:10px}.join-line input{flex:1}
+.room-card{margin-top:13px;padding:14px;border-radius:16px;background:#100d20a8;border:1px solid #d6b8ff55}
+.room-code{font-size:25px;letter-spacing:.18em;font-weight:900;color:#f4dcff;margin-top:4px}
+.online-feedback{font-size:12px;line-height:1.5;color:#c6b8df;margin:12px 0 0}
+[hidden]{display:none!important}
+@media(max-width:520px){.online-panel{padding:14px}.auth-grid{grid-template-columns:1fr}.join-line{align-items:stretch}.join-line .game-button{padding:9px 12px}}
+
 </style>
 <main class="wrap">
 <div class="top"><div class="brand"><span class="brand-mark">✦</span> TWO LITTLE UNIVERSES</div><span class="demo">2-player game room</span></div>
-<header><h1>Just the two of <span style="color:#d9bdff">you.</span></h1><p>A little game room for two players. Pick a game, choose your names, and take turns on the same device. Friendly rivalry encouraged. ✨</p></header>
+<header><h1>Just the two of <span style="color:#d9bdff">you.</span></h1><p>A little game room for two players. Pick a game, choose your names, and play live together online, or take turns on the same device. Friendly rivalry encouraged. ✨</p></header>
+
+<section class="online-panel" id="onlinePanel">
+  <div class="online-top"><div><div class="eyebrow">Play together, from anywhere</div><h2>Online game room ✨</h2></div><span class="online-pill" id="onlineStatus">Not connected</span></div>
+  <p class="online-copy">Sign in with your existing Two Little Universes account. One player creates a room, the other joins with the code.</p>
+  <div id="authArea">
+    <div class="auth-grid">
+      <label>Email<input id="authEmail" type="email" autocomplete="username" placeholder="Your account email"></label>
+      <label>Password<input id="authPassword" type="password" autocomplete="current-password" placeholder="Your account password"></label>
+    </div>
+    <div class="online-actions"><button class="game-button primary" id="signInBtn">Sign in</button></div>
+  </div>
+  <div id="signedArea" hidden>
+    <div class="signed-line"><span id="signedAs">Signed in</span><button class="game-button" id="signOutBtn">Sign out</button></div>
+    <div class="online-actions"><button class="game-button primary" id="createRoomBtn">Create invite room</button></div>
+    <div class="join-line"><input id="joinCode" maxlength="8" autocomplete="off" placeholder="Enter 8-character room code"><button class="game-button" id="joinRoomBtn">Join room</button></div>
+  </div>
+  <div class="room-card" id="roomCard" hidden>
+    <div class="room-line"><div><div class="small">YOUR ROOM CODE</div><div class="room-code" id="roomCodeText">--------</div></div><button class="game-button" id="copyRoomBtn">Copy invite</button></div>
+    <p class="online-copy" id="roomStatusText">Waiting for the other player…</p>
+    <button class="game-button" id="leaveRoomBtn">Leave room</button>
+  </div>
+  <p class="online-feedback" id="onlineFeedback" aria-live="polite">Online play uses the same accounts as the main app. Local pass-and-play remains available below.</p>
+</section>
+
 <section class="player-setup">
 <div class="eyebrow">Who's playing?</div>
 <div class="players" style="margin-top:12px">
@@ -99,32 +138,33 @@ header p{max-width:620px}
 <div class="board-area"><div class="board" id="board" aria-label="Game board"></div></div>
 <p class="game-note" id="gameMessage" aria-live="polite">Player 1 goes first. Make your move!</p>
 <div class="game-buttons"><button class="game-button primary" id="newRound">New round</button><button class="game-button" id="resetScores">Reset scores</button></div>
-<p class="pass-hint">Local pass-and-play · Hand the phone over after your turn. No online connection or account needed.</p>
+<p class="pass-hint">Local pass-and-play is always available. Online rooms sync turns and scores between devices.</p>
 </section>
-<footer>Four little games · One device · Two players</footer>
+<footer>Four little games · Online or local · Two players</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
  const board=$('board'),message=$('gameMessage'),turnName=$('turnName'),scoreboard=$('scoreboard');
- let game='tic',players=['Player 1','Player 2'],turn=0,round=1,scores=[0,0],state=[],over=false,first=null,lock=false;
+ let game='tic',players=['Player 1','Player 2'],turn=0,round=1,scores=[0,0],state=[],over=false,first=null,lock=false,memoryDeck=[],memoryOpened=[],remoteDeckOverride=null;
  const icons=['✕','◯'];
  const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  function names(){players=[$('playerOne').value.trim()||'Player 1',$('playerTwo').value.trim()||'Player 2'];}
  function score(){scoreboard.innerHTML='';players.forEach((p,i)=>{const s=document.createElement('span');s.className='score-chip';s.textContent=(i===0?'✕ ':'◯ ')+p+': '+scores[i];scoreboard.append(s)});$('roundLabel').textContent='Round '+round;}
- function turnUI(){turnName.textContent=players[turn]+' · '+(game==='tic'?icons[turn]:game==='connect'?(turn===0?'🔴':'🟡'):game==='memory'?'🃏':turn===0?'💜':'💚');}
+ function turnUI(){turnName.textContent=players[turn]+' · '+(game==='tic'?icons[turn]:game==='connect'?(turn===0?'🔴':'🟡'):game==='memory'?'🃏':turn===0?'💜':'💚');if(typeof updateControls==='function')updateControls();}
  function setMessage(t){message.textContent=t}
  function setupGrid(cols){board.innerHTML='';board.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'}
  function end(winner){over=true;if(winner===null){setMessage('It’s a draw! No points this round.');}else{scores[winner]++;score();setMessage(players[winner]+' wins this round! ✨');}turnName.textContent=winner===null?'Round complete':'Winner: '+players[winner];[...board.children].forEach(b=>b.disabled=true)}
  function newRound(){names();turn=0;over=false;first=null;lock=false;round++;score();turnUI();if(game==='tic')tic();if(game==='connect')connect();if(game==='memory')memory();if(game==='dots')dots();setMessage(players[0]+' starts this round!');}
  function choose(g){game=g;document.querySelectorAll('.game-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.game===g)));const titles={tic:'Tic-Tac-Toe',connect:'Four in a Row',memory:'Memory Duel',dots:'Dots & Boxes'};$('gameTitle').textContent=titles[g];round=0;newRound();}
  function next(){turn=1-turn;turnUI();}
- function tic(){state=Array(9).fill(null);setupGrid(3);state.forEach((_,i)=>{const b=cell('');b.addEventListener('click',()=>{if(over||state[i])return;state[i]=turn;b.textContent=icons[turn];b.classList.add(turn===0?'x':'o');const line=wins.find(w=>w.every(n=>state[n]===turn));if(line){line.forEach(n=>board.children[n].classList.add('win'));end(turn)}else if(state.every(v=>v!==null))end(null);else{next();setMessage(players[turn]+'’s turn.')}})})}
- function connect(){state=Array(42).fill(null);setupGrid(7);for(let i=0;i<42;i++){const b=cell('');b.addEventListener('click',()=>{if(over)return;const col=i%7;let slot=-1;for(let row=5;row>=0;row--){const n=row*7+col;if(state[n]===null){slot=n;break}}if(slot<0)return;state[slot]=turn;const target=board.children[slot];target.textContent=turn===0?'🔴':'🟡';target.classList.add(turn===0?'x':'o');if(connectWin(slot,turn)){end(turn)}else if(state.every(v=>v!==null))end(null);else{next();setMessage(players[turn]+'’s turn. Choose a column.')}})}}
+ function tic(){state=Array(9).fill(null);setupGrid(3);state.forEach((_,i)=>{const b=cell('');b.addEventListener('click',()=>{if(over||!canAct()||state[i])return;state[i]=turn;b.textContent=icons[turn];b.classList.add(turn===0?'x':'o');const line=wins.find(w=>w.every(n=>state[n]===turn));if(line){line.forEach(n=>board.children[n].classList.add('win'));end(turn)}else if(state.every(v=>v!==null))end(null);else{next();setMessage(players[turn]+'’s turn.')}})})}
+ function connect(){state=Array(42).fill(null);setupGrid(7);for(let i=0;i<42;i++){const b=cell('');b.addEventListener('click',()=>{if(over||!canAct())return;const col=i%7;let slot=-1;for(let row=5;row>=0;row--){const n=row*7+col;if(state[n]===null){slot=n;break}}if(slot<0)return;state[slot]=turn;const target=board.children[slot];target.textContent=turn===0?'🔴':'🟡';target.classList.add(turn===0?'x':'o');if(connectWin(slot,turn)){end(turn)}else if(state.every(v=>v!==null))end(null);else{next();setMessage(players[turn]+'’s turn. Choose a column.')}})}}
  function connectWin(pos,p){const r=Math.floor(pos/7),c=pos%7;for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let count=1;for(const dir of [-1,1]){let rr=r+dr*dir,cc=c+dc*dir;while(rr>=0&&rr<6&&cc>=0&&cc<7&&state[rr*7+cc]===p){count++;rr+=dr*dir;cc+=dc*dir}}if(count>=4)return true}return false}
- function memory(){const symbols=['🌙','🌸','⭐','🪐','🍓','🦋'];const deck=[...symbols,...symbols].sort(()=>Math.random()-.5);state=deck.map(()=>({symbol:null,matched:false}));setupGrid(4);let opened=[];deck.forEach((v,i)=>{const b=cell('✧');b.addEventListener('click',()=>{if(over||lock||state[i].matched||opened.includes(i))return;b.textContent=v;state[i].symbol=v;opened.push(i);if(opened.length===2){lock=true;setTimeout(()=>{const [a,z]=opened;if(deck[a]===deck[z]){state[a].matched=state[z].matched=true;scores[turn]++;score();board.children[a].classList.add('win');board.children[z].classList.add('win');setMessage(players[turn]+' found a pair! Play again.');if(state.every(x=>x.matched)){over=true;const winner=scores[0]===scores[1]?null:scores[0]>scores[1]?0:1;setMessage(winner===null?'It’s a tie! Both memory masters.':players[winner]+' wins the memory duel! ✨');turnName.textContent='Game complete'}}else{board.children[a].textContent=board.children[z].textContent='✧';next();setMessage(players[turn]+'’s turn. Find a matching pair.')}opened=[];lock=false},650)}})})}
+ function memory(){const symbols=['🌙','🌸','⭐','🪐','🍓','🦋'];memoryDeck=remoteDeckOverride?remoteDeckOverride.slice():[...symbols,...symbols].sort(()=>Math.random()-.5);remoteDeckOverride=null;state=memoryDeck.map(()=>({symbol:null,matched:false}));setupGrid(4);memoryOpened=[];memoryDeck.forEach((v,i)=>{const b=cell('✧');b.addEventListener('click',()=>{if(over||!canAct()||lock||state[i].matched||memoryOpened.includes(i))return;b.textContent=v;state[i].symbol=v;memoryOpened.push(i);if(memoryOpened.length===2){lock=true;setTimeout(()=>{const [a,z]=memoryOpened;if(memoryDeck[a]===memoryDeck[z]){state[a].matched=state[z].matched=true;scores[turn]++;score();board.children[a].classList.add('win');board.children[z].classList.add('win');setMessage(players[turn]+' found a pair! Play again.');if(state.every(x=>x.matched)){over=true;const winner=scores[0]===scores[1]?null:scores[0]>scores[1]?0:1;setMessage(winner===null?'It’s a tie! Both memory masters.':players[winner]+' wins the memory duel! ✨');turnName.textContent='Game complete'}}else{board.children[a].textContent=board.children[z].textContent='✧';next();setMessage(players[turn]+'’s turn. Find a matching pair.')}memoryOpened=[];lock=false;scheduleRoomSync()},650)}})})}
  function dots(){const n=3;state={h:Array(12).fill(false),v:Array(12).fill(false),boxes:Array(9).fill(null)};setupGrid(5);board.style.gridTemplateRows='repeat(5,42px)';for(let r=0;r<5;r++){for(let c=0;c<5;c++){if(r%2===0&&c%2===0){const d=document.createElement('div');d.textContent='•';d.style.display='grid';d.style.placeItems='center';d.style.color='#e8d8ff';d.style.fontSize='24px';board.append(d)}else if(r%2===0){const idx=(r/2)*3+(c-1)/2;const b=edge('h',idx);board.append(b)}else if(c%2===0){const idx=((r-1)/2)*4+c/2;const b=edge('v',idx);board.append(b)}else{const d=document.createElement('div');d.className='cell';d.style.border='0';d.style.background='transparent';d.dataset.box=((r-1)/2)*3+(c-1)/2;board.append(d)}}}}
- function edge(type,idx){const b=document.createElement('button');b.className='cell';b.textContent='';b.style.aspectRatio='auto';b.style.height='12px';b.style.borderRadius='7px';b.style.background='#ffffff18';b.addEventListener('click',()=>{if(over||state[type][idx])return;state[type][idx]=true;b.style.background=turn===0?'#c6a6ff':'#a8e6d2';let claimed=0;if(type==='h'){const row=Math.floor(idx/3),col=idx%3;[row*3+col,(row-1)*3+col].forEach(box=>{if(box>=0&&box<9&&boxComplete(box)){claim(box);claimed++}})}else{const row=Math.floor(idx/4),col=idx%4;[row*3+col,(row)*3+col-1].forEach(box=>{if(box>=0&&box<9&&boxComplete(box)){claim(box);claimed++}})}if(state.boxes.every(x=>x!==null)){over=true;const winner=scores[0]===scores[1]?null:scores[0]>scores[1]?0:1;if(winner!==null)scores[winner]++;score();setMessage(winner===null?'The boxes are tied!':' '+players[winner]+' wins Dots & Boxes!');turnName.textContent='Game complete'}else if(claimed){score();setMessage(players[turn]+' claimed a box and gets another turn!')}else{next();setMessage(players[turn]+'’s turn. Draw an edge.')}});return b}
+ function edge(type,idx){const b=document.createElement('button');b.className='cell';b.textContent='';b.style.aspectRatio='auto';b.style.height='12px';b.style.borderRadius='7px';b.style.background='#ffffff18';b.addEventListener('click',()=>{if(over||!canAct()||state[type][idx])return;state[type][idx]=true;b.style.background=turn===0?'#c6a6ff':'#a8e6d2';let claimed=0;if(type==='h'){const row=Math.floor(idx/3),col=idx%3;[row*3+col,(row-1)*3+col].forEach(box=>{if(box>=0&&box<9&&boxComplete(box)){claim(box);claimed++}})}else{const row=Math.floor(idx/4),col=idx%4;[row*3+col,(row)*3+col-1].forEach(box=>{if(box>=0&&box<9&&boxComplete(box)){claim(box);claimed++}})}if(state.boxes.every(x=>x!==null)){over=true;const winner=scores[0]===scores[1]?null:scores[0]>scores[1]?0:1;if(winner!==null)scores[winner]++;score();setMessage(winner===null?'The boxes are tied!':' '+players[winner]+' wins Dots & Boxes!');turnName.textContent='Game complete'}else if(claimed){score();setMessage(players[turn]+' claimed a box and gets another turn!')}else{next();setMessage(players[turn]+'’s turn. Draw an edge.')}});return b}
  function boxComplete(i){const r=Math.floor(i/3),c=i%3;return state.h[r*3+c]&&state.h[(r+1)*3+c]&&state.v[r*4+c]&&state.v[r*4+c+1]}
  function claim(i){if(state.boxes[i]!==null)return;state.boxes[i]=turn;const el=board.querySelector('[data-box="'+i+'"]');el.textContent=turn===0?'✦':'♥';el.style.color=turn===0?'#d8b8ff':'#a8e6d2';scores[turn]++}
  function cell(txt){const b=document.createElement('button');b.className='cell';b.textContent=txt;board.append(b);return b}
@@ -132,6 +172,132 @@ header p{max-width:620px}
  $('resetScores').addEventListener('click',()=>{scores=[0,0];round=0;newRound()});
  document.querySelectorAll('.game-pick').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.game)));
  $('playerOne').addEventListener('change',()=>{names();score();turnUI()});$('playerTwo').addEventListener('change',()=>{names();score();turnUI()});
+
+ // Online multiplayer layer — isolated game-room tables, shared app Auth.
+ const SUPABASE_URL='https://dftcrwcvixvbzvuyiuvc.supabase.co';
+ const SUPABASE_KEY='sb_publishable_GTZ7AR3uUMpk51doLu0qqg_1zlRHX44';
+ const onlineClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ let onlineUser=null,profileName='',onlineRoom=null,roomChannel=null,lastSeenAt='',remoteApplying=false;
+ const onlineStatus=$('onlineStatus'),onlineFeedback=$('onlineFeedback');
+ function sayOnline(t){onlineFeedback.textContent=t;}
+ function canAct(){if(!onlineRoom)return true;if(onlineRoom.status!=='playing'||!onlineRoom.guest_id)return false;return turn===0?onlineUser?.id===onlineRoom.host_id:onlineUser?.id===onlineRoom.guest_id;}
+ function snapshot(){return {game,players:players.slice(),turn,round,scores:scores.slice(),state:JSON.parse(JSON.stringify(state)),over,memoryDeck:memoryDeck.slice(),memoryOpened:memoryOpened.slice(),message:message.textContent};}
+ function scheduleRoomSync(){if(remoteApplying||!onlineRoom||onlineRoom.status!=='playing')return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>saveRoomState(),180);}
+ let syncTimer=null;
+ function updateControls(){
+   if(!onlineRoom)return;
+   const allowed=canAct()&&!over;
+   if(game==='tic'){[...board.children].forEach((b,i)=>b.disabled=!allowed||state[i]!==null);}
+   else if(game==='connect'){[...board.children].forEach(b=>b.disabled=!allowed);}
+   else if(game==='memory'){[...board.children].forEach((b,i)=>b.disabled=!allowed||lock||state[i]?.matched||memoryOpened.includes(i));}
+   else if(game==='dots'){[...board.querySelectorAll('button')].forEach(b=>{const idx=[...board.querySelectorAll('button')].indexOf(b);const edgeList=[];state.h.forEach((v,i)=>edgeList.push(v));state.v.forEach((v,i)=>edgeList.push(v));b.disabled=!allowed||!!edgeList[idx];});}
+   $('newRound').disabled=onlineRoom.status==='waiting';
+ }
+ function renderSnapshot(s){
+   if(!s)return;
+   remoteApplying=true;
+   game=s.game||game;players=Array.isArray(s.players)?s.players:players;turn=Number(s.turn)||0;round=Number(s.round)||1;scores=Array.isArray(s.scores)?s.scores:[0,0];over=!!s.over;
+   $('playerOne').value=players[0]||'Player 1';$('playerTwo').value=players[1]||'Player 2';
+   const titles={tic:'Tic-Tac-Toe',connect:'Four in a Row',memory:'Memory Duel',dots:'Dots & Boxes'};
+   $('gameTitle').textContent=titles[game]||'Two-player game';
+   document.querySelectorAll('.game-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.game===game)));
+   if(game==='tic')tic();
+   else if(game==='connect')connect();
+   else if(game==='memory'){remoteDeckOverride=Array.isArray(s.memoryDeck)?s.memoryDeck.slice():null;memory();}
+   else if(game==='dots')dots();
+   state=JSON.parse(JSON.stringify(s.state));
+   if(game==='tic'){state.forEach((v,i)=>{const b=board.children[i];b.textContent=v===null?'':icons[v];b.classList.toggle('x',v===0);b.classList.toggle('o',v===1);});}
+   if(game==='connect'){state.forEach((v,i)=>{const b=board.children[i];b.textContent=v===null?'':(v===0?'🔴':'🟡');b.classList.toggle('x',v===0);b.classList.toggle('o',v===1);});}
+   if(game==='memory'){memoryDeck=Array.isArray(s.memoryDeck)?s.memoryDeck.slice():memoryDeck;memoryOpened=Array.isArray(s.memoryOpened)?s.memoryOpened.slice():[];state.forEach((v,i)=>{const b=board.children[i];const visible=v.matched||memoryOpened.includes(i);b.textContent=visible?memoryDeck[i]:'✧';b.classList.toggle('win',!!v.matched);});}
+   if(game==='dots'){state.h.forEach((v,i)=>{const r=Math.floor(i/3),c=i%3;const b=board.children[r*5+(2*c+1)];if(v)b.style.background='#c6a6ff';});state.v.forEach((v,i)=>{const r=Math.floor(i/4),c=i%4;const b=board.children[(2*r+1)*5+2*c];if(v)b.style.background='#a8e6d2';});state.boxes.forEach((v,i)=>{const b=board.querySelector('[data-box="'+i+'"]');if(v!==null){b.textContent=v===0?'✦':'♥';b.style.color=v===0?'#d8b8ff':'#a8e6d2';}});}
+   if(over)[...board.querySelectorAll('button')].forEach(b=>b.disabled=true);
+   score();turnUI();setMessage(s.message||players[turn]+'’s turn.');remoteApplying=false;updateControls();
+ }
+ async function saveRoomState(){
+   if(remoteApplying||!onlineRoom||!onlineUser||onlineRoom.status!=='playing')return;
+   const snap=snapshot();
+   const patch={game_key:game,game_state:snap,current_turn:turn,round_no:round,host_score:scores[0],guest_score:scores[1],status:over?'finished':'playing',updated_at:new Date().toISOString()};
+   const {data,error}=await onlineClient.from('tlu_game_rooms').update(patch).eq('id',onlineRoom.id).select().single();
+   if(error){sayOnline('Could not sync this move: '+error.message);return;}
+   onlineRoom=data;lastSeenAt=data.updated_at;updateControls();
+ }
+ async function applyRoomRow(row){
+   if(!row)return;onlineRoom=row;
+   if(row.updated_at&&lastSeenAt&&row.updated_at<=lastSeenAt){updateControls();return;}
+   lastSeenAt=row.updated_at||lastSeenAt;
+   if(row.game_state)renderSnapshot(row.game_state);
+   $('roomStatusText').textContent=row.status==='waiting'?'Waiting for the other player to join…':row.status==='finished'?'Round finished — start a new round when you’re ready.':'Both players connected · live match';
+   onlineStatus.textContent=row.status==='waiting'?'Waiting for player 2':'Room connected';
+ }
+ function subscribeRoom(row){
+   if(roomChannel)onlineClient.removeChannel(roomChannel);
+   onlineRoom=row;lastSeenAt=row.updated_at||'';
+   roomChannel=onlineClient.channel('tlu-game-'+row.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'tlu_game_rooms',filter:'id=eq.'+row.id},payload=>{if(payload.new)applyRoomRow(payload.new);}).subscribe();
+   $('roomCard').hidden=false;$('roomCodeText').textContent=row.room_code;
+   $('roomStatusText').textContent=row.status==='waiting'?'Waiting for the other player to join…':'Both players connected · live match';
+   onlineStatus.textContent=row.status==='waiting'?'Waiting for player 2':'Room connected';
+   updateControls();
+ }
+ async function loadProfile(user){
+   const {data}=await onlineClient.from('profiles').select('display_name').eq('id',user.id).maybeSingle();
+   profileName=data?.display_name||user.email?.split('@')[0]||'Player';
+ }
+ async function showSignedIn(user){
+   onlineUser=user;await loadProfile(user);
+   $('authArea').hidden=true;$('signedArea').hidden=false;$('signedAs').textContent='Signed in as '+profileName;
+   onlineStatus.textContent='Account connected';sayOnline('You’re signed in with your Two Little Universes account. Create a room or join with a code.');
+ }
+ async function signIn(){
+   const email=$('authEmail').value.trim(),password=$('authPassword').value;
+   if(!email||!password){sayOnline('Enter your account email and password first.');return;}
+   $('signInBtn').disabled=true;
+   const {data,error}=await onlineClient.auth.signInWithPassword({email,password});
+   $('signInBtn').disabled=false;
+   if(error){sayOnline(error.message);return;}
+   await showSignedIn(data.user);
+ }
+ function makeRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);return [...bytes].map(x=>chars[x%chars.length]).join('');}
+ async function createRoom(){
+   if(!onlineUser){sayOnline('Sign in first to create a room.');return;}
+   players=[profileName,'Waiting…'];$('playerOne').value=players[0];$('playerTwo').value=players[1];
+   const {data,error}=await onlineClient.from('tlu_game_rooms').insert({room_code:makeRoomCode(),game_key:game,host_id:onlineUser.id,game_state:snapshot(),status:'waiting'}).select().single();
+   if(error){sayOnline('Could not create a room: '+error.message);return;}
+   subscribeRoom(data);sayOnline('Room created. Share the code or invite link with the other player.');
+ }
+ async function joinRoom(){
+   if(!onlineUser){sayOnline('Sign in first to join a room.');return;}
+   const code=$('joinCode').value.trim().toUpperCase();
+   if(!code){sayOnline('Enter the room code first.');return;}
+   const {data,error}=await onlineClient.rpc('join_tlu_game_room',{p_room_code:code});
+   if(error){sayOnline(error.message);return;}
+   subscribeRoom(data);
+   if(data.game_state)renderSnapshot(data.game_state);
+   players[1]=profileName;$('playerTwo').value=profileName;
+   sayOnline('You joined the room. The match is live on both devices.');
+   await saveRoomState();
+ }
+ async function leaveRoom(){
+   if(roomChannel){await onlineClient.removeChannel(roomChannel);roomChannel=null;}
+   onlineRoom=null;lastSeenAt='';$('roomCard').hidden=true;onlineStatus.textContent='Account connected';
+   $('newRound').disabled=false;[...board.querySelectorAll('button')].forEach(b=>b.disabled=false);
+   sayOnline('You left the online room. Local pass-and-play is available again.');
+ }
+ $('signInBtn').addEventListener('click',signIn);
+ $('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')signIn();});
+ $('signOutBtn').addEventListener('click',async()=>{await leaveRoom();await onlineClient.auth.signOut();onlineUser=null;$('authArea').hidden=false;$('signedArea').hidden=true;onlineStatus.textContent='Not connected';sayOnline('Signed out.');});
+ $('createRoomBtn').addEventListener('click',createRoom);
+ $('joinRoomBtn').addEventListener('click',joinRoom);
+ $('joinCode').addEventListener('input',()=>{$('joinCode').value=$('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);});
+ $('copyRoomBtn').addEventListener('click',async()=>{if(!onlineRoom)return;const invite=location.origin+location.pathname+'?room='+onlineRoom.room_code;try{await navigator.clipboard.writeText('Join my Two Little Universes game room: '+invite+'\nRoom code: '+onlineRoom.room_code);sayOnline('Invite link and room code copied!');}catch(e){sayOnline('Room code: '+onlineRoom.room_code);}});
+ $('leaveRoomBtn').addEventListener('click',leaveRoom);
+ onlineClient.auth.getSession().then(async({data})=>{if(data.session)await showSignedIn(data.session.user);const code=new URLSearchParams(location.search).get('room');if(code)$('joinCode').value=code.toUpperCase();});
+ onlineClient.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!onlineUser)showSignedIn(session.user);});
+ const observer=new MutationObserver(()=>{if(!remoteApplying)scheduleRoomSync();});
+ observer.observe(board,{subtree:true,childList:true,characterData:true,attributes:true});
+ observer.observe(turnName,{childList:true,characterData:true,subtree:true});
+ observer.observe(scoreboard,{childList:true,subtree:true,characterData:true});
+ observer.observe(message,{childList:true,characterData:true,subtree:true});
+
  choose('tic');
 })();
 </script>
