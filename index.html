@@ -103,4 +103,81 @@ showActivity('draw');setWorld();
  });
 })();
 </script>
+
+<style>
+/* Game-only polish */
+#activityWork{background:linear-gradient(145deg,#17132ceF,#292044f2);border-color:#cbb2ff55;box-shadow:inset 0 1px #ffffff12}
+.game-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.game-stat{font-size:12px;color:#f8e8b9;background:#fff1;border:1px solid #f6d99a55;border-radius:30px;padding:7px 11px}
+.game-board{margin-top:14px;min-height:170px;padding:14px;border:1px solid #ffffff20;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#78619b44,transparent 70%),#100d20aa}
+.game-help{font-size:12px;line-height:1.5;color:#cbbde1;margin:8px 0 0}
+.game-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.game-tool{border:1px solid #ffffff30;background:#ffffff0d;border-radius:30px;padding:8px 11px;font-size:12px}
+.game-tool[aria-pressed=true]{background:#d4b5ff33;border-color:#d9bdff}
+.game-grid{display:grid;gap:8px}
+.game-cell{border:1px solid #ffffff25;background:#ffffff0c;border-radius:12px;min-width:0;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(18px,4vw,27px);transition:transform .15s,background .15s;touch-action:manipulation}
+.game-cell:active{transform:scale(.94)}
+.game-cell.on{background:linear-gradient(145deg,#f5b6df66,#c6a6ff66);border-color:#e7caff;box-shadow:0 0 14px #c6a6ff44}
+.game-cell:disabled{opacity:1}
+.game-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.game-message{min-height:22px;color:#f2d9ff;font-size:13px;margin-top:10px}
+.garden-cell{background:linear-gradient(160deg,#315b4f,#203e3e)!important;border-color:#9de0b866}
+.star-cell{background:radial-gradient(circle,#ffe9a9,#bd8bdc 42%,#443466 75%)!important;border:0!important;box-shadow:0 0 18px #f7dba566}
+@media(max-width:480px){.game-board{padding:10px}.game-grid{gap:6px}.game-cell{border-radius:9px}}
+</style>
+<script>
+(()=>{
+ const work=document.getElementById('activityWork');
+ const grid=document.getElementById('drawGrid');
+ const title=document.getElementById('workTitle');
+ const desc=document.getElementById('workDescription');
+ const clear=document.getElementById('clearWork');
+ if(!work||!grid)return;
+ let game='draw',score=0,turn=0,paint='#d8b8ff',garden=[],starsFound=0,first=null,lock=false,moves=0,matches=0;
+ const palette=['#d8b8ff','#f5b6df','#a8e6d2','#f6d99a','#9bc4ff','#ffb69e'];
+ const labels={draw:['Starlight canvas','Paint a little pattern together. Choose a colour, then tap the tiles.'],garden:['Moonflower garden','Grow each seed: plant it, water it, then collect the bloom.'],stars:['Wish constellation','Find all 8 hidden stars. Every star you find joins your constellation.'],puzzle:['Moon-match challenge','Find all four pairs. Try to finish in as few moves as possible.']};
+ const top=document.createElement('div');top.className='game-top';
+ const stat=document.createElement('span');stat.className='game-stat';
+ const board=document.createElement('div');board.className='game-board';
+ const tools=document.createElement('div');tools.className='game-tools';
+ const actions=document.createElement('div');actions.className='game-actions';
+ const message=document.createElement('div');message.className='game-message';message.setAttribute('aria-live','polite');
+ grid.replaceWith(board);work.insertBefore(top,work.children[1]);top.append(title,stat);work.insertBefore(tools,board);work.insertBefore(actions,message);work.insertBefore(message,board.nextSibling);
+ function button(text,fn,pressed=false){const b=document.createElement('button');b.className='game-tool';b.textContent=text;b.setAttribute('aria-pressed',String(pressed));b.addEventListener('click',fn);return b}
+ function fresh(){score=0;turn=0;moves=0;matches=0;starsFound=0;first=null;lock=false;garden=Array.from({length:8},()=>0);message.textContent='';tools.innerHTML='';actions.innerHTML='';board.innerHTML='';board.className='game-board';}
+ function renderDraw(){
+  title.textContent=labels.draw[0];desc.textContent=labels.draw[1];stat.textContent='✦ 0 painted tiles';board.innerHTML='';board.className='game-board';
+  const colors=document.createElement('div');colors.className='game-tools';
+  palette.forEach((c,i)=>{const b=button('●',()=>{paint=c;[...colors.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)))},i===0);b.style.color=c;b.style.fontSize='19px';colors.append(b)});
+  tools.replaceChildren(colors);const g=document.createElement('div');g.className='game-grid';g.style.gridTemplateColumns='repeat(8,minmax(0,1fr))';
+  for(let i=0;i<40;i++){const b=document.createElement('button');b.className='game-cell';b.setAttribute('aria-label','Canvas tile '+(i+1));b.addEventListener('click',()=>{b.style.background=paint;b.style.borderColor=paint;b.classList.toggle('on');score=g.querySelectorAll('.on').length;stat.textContent='✦ '+score+' painted tiles'});g.append(b)}board.append(g);
+  actions.append(button('Clear canvas',renderDraw));message.textContent='Your canvas is blank. Make it yours ✨';
+ }
+ function renderGarden(){
+  title.textContent=labels.garden[0];desc.textContent=labels.garden[1];stat.textContent='🌱 0 / 8 blooms';board.innerHTML='';tools.innerHTML='';
+  const g=document.createElement('div');g.className='game-grid';g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+  const stages=['＋','🌱','💧','🌷'];
+  garden.forEach((stage,i)=>{const b=document.createElement('button');b.className='game-cell garden-cell';b.textContent=stages[stage];b.setAttribute('aria-label','Garden plot '+(i+1)+', '+['empty','planted','watered','bloomed'][stage]);b.addEventListener('click',()=>{if(stage===3){message.textContent='This little bloom is already shining. 🌷';return}garden[i]++;b.textContent=stages[garden[i]];b.setAttribute('aria-label','Garden plot '+(i+1)+', '+['empty','planted','watered','bloomed'][garden[i]]);if(garden[i]===3){score++;stat.textContent='🌱 '+score+' / 8 blooms';message.textContent='A moonflower bloomed! Lovely work. ✨'}else message.textContent=['','A seed is tucked in. Give it a drink!','It has been watered. One more little moment…'][garden[i]];if(score===8)message.textContent='Your whole moonflower patch is blooming! 🌷🌷'});g.append(b)});board.append(g);
+  actions.append(button('Start a fresh garden',renderGarden));message.textContent='Each plot needs three little steps: plant → water → bloom.';
+ }
+ function renderStars(){
+  title.textContent=labels.stars[0];desc.textContent=labels.stars[1];stat.textContent='✦ '+starsFound+' / 8 wishes';board.innerHTML='';tools.innerHTML='';
+  const g=document.createElement('div');g.className='game-grid';g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+  const order=[2,6,0,5,1,7,3,4];
+  order.forEach((v,i)=>{const b=document.createElement('button');b.className='game-cell';b.textContent='·';b.setAttribute('aria-label','Hidden star '+(i+1));b.addEventListener('click',()=>{if(b.disabled)return;b.disabled=true;b.classList.add('on','star-cell');b.textContent='✦';starsFound++;stat.textContent='✦ '+starsFound+' / 8 wishes';message.textContent=['A wish found you. ✨','That one was hiding well!','The sky is getting brighter.'][starsFound%3];if(starsFound===8)message.textContent='Constellation complete! You found every little wish. 🌌'});g.append(b)});board.append(g);
+  actions.append(button('Scatter the stars again',renderStars));message.textContent='Tap the quiet spaces to reveal the stars.';
+ }
+ function renderPuzzle(){
+  title.textContent=labels.puzzle[0];desc.textContent=labels.puzzle[1];stat.textContent='♡ 0 / 4 pairs · 0 moves';board.innerHTML='';tools.innerHTML='';first=null;lock=false;moves=0;matches=0;
+  const vals=['🌙','🌸','⭐','🪐','🌙','🌸','⭐','🪐'].sort(()=>Math.random()-.5);
+  const g=document.createElement('div');g.className='game-grid';g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+  vals.forEach(v=>{const b=document.createElement('button');b.className='game-cell';b.textContent='?';b.dataset.symbol=v;b.setAttribute('aria-label','Hidden matching card');b.addEventListener('click',()=>{if(lock||b.disabled||b===first)return;b.textContent=v;b.classList.add('on');moves++;if(!first){first=b;stat.textContent='♡ '+matches+' / 4 pairs · '+moves+' moves';return}const prev=first;first=null;if(prev.dataset.symbol===v){prev.disabled=b.disabled=true;matches++;stat.textContent='♡ '+matches+' / 4 pairs · '+moves+' moves';message.textContent='A little match! ✨';if(matches===4)message.textContent='All four pairs found in '+moves+' moves. Moon-match master! 🌙'}else{lock=true;message.textContent='Not quite. Try another pair.';setTimeout(()=>{prev.textContent=b.textContent='?';prev.classList.remove('on');b.classList.remove('on');lock=false},700)}});g.append(b)});board.append(g);
+  actions.append(button('Shuffle and play again',renderPuzzle));message.textContent='Flip two cards at a time and remember where each symbol lives.';
+ }
+ function start(which){game=which;fresh();const meta=labels[which];title.textContent=meta[0];desc.textContent=meta[1];if(which==='draw')renderDraw();if(which==='garden')renderGarden();if(which==='stars')renderStars();if(which==='puzzle')renderPuzzle()}
+ document.querySelectorAll('.activity').forEach(b=>{b.addEventListener('click',()=>start(b.dataset.activity))});
+ clear.addEventListener('click',()=>start(game));
+ start('draw');
+})();
+</script>
 </body></html>
