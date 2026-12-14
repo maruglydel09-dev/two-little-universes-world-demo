@@ -150,7 +150,7 @@ showActivity('draw');setWorld();
   const colors=document.createElement('div');colors.className='game-tools';
   palette.forEach((c,i)=>{const b=button('●',()=>{paint=c;[...colors.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)))},i===0);b.style.color=c;b.style.fontSize='19px';colors.append(b)});
   tools.replaceChildren(colors);const g=document.createElement('div');g.className='game-grid';g.style.gridTemplateColumns='repeat(8,minmax(0,1fr))';
-  for(let i=0;i<40;i++){const b=document.createElement('button');b.className='game-cell';b.setAttribute('aria-label','Canvas tile '+(i+1));b.addEventListener('click',()=>{b.style.background=paint;b.style.borderColor=paint;b.classList.toggle('on');score=g.querySelectorAll('.on').length;stat.textContent='✦ '+score+' painted tiles'});g.append(b)}board.append(g);
+  for(let i=0;i<40;i++){const b=document.createElement('button');b.className='game-cell';b.setAttribute('aria-label','Canvas tile '+(i+1));b.addEventListener('click',()=>{b.classList.toggle('on');b.style.background=b.classList.contains('on')?paint:'';b.style.borderColor=b.classList.contains('on')?paint:'';score=g.querySelectorAll('.on').length;stat.textContent='✦ '+score+' painted tiles'});g.append(b)}board.append(g);
   actions.append(button('Clear canvas',renderDraw));message.textContent='Your canvas is blank. Make it yours ✨';
  }
  function renderGarden(){
