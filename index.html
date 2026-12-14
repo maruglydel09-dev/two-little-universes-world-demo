@@ -214,9 +214,9 @@ header p{max-width:620px}
    score();turnUI();setMessage(s.message||players[turn]+'’s turn.');updateControls();remoteApplying=false;
  }
  async function saveRoomState(){
-   if(remoteApplying||!onlineRoom||!onlineUser||onlineRoom.status==='waiting')return;
+   if(remoteApplying||!onlineRoom||!onlineUser||(onlineRoom.status==='waiting'&&onlineRoom.host_id!==onlineUser.id))return;
    const snap=snapshot();
-   const patch={game_key:game,game_state:snap,current_turn:turn,round_no:round,host_score:scores[0],guest_score:scores[1],status:over?'finished':'playing',updated_at:new Date().toISOString()};
+   const patch={game_key:game,game_state:snap,current_turn:turn,round_no:round,host_score:scores[0],guest_score:scores[1],status:over?'finished':(onlineRoom.guest_id?'playing':'waiting'),updated_at:new Date().toISOString()};
    const {data,error}=await onlineClient.from('tlu_game_rooms').update(patch).eq('id',onlineRoom.id).select().single();
    if(error){sayOnline('Could not sync this move: '+error.message);return;}
    onlineRoom=data;lastSeenAt=data.updated_at;updateControls();
