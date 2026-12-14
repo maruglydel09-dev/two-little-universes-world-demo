@@ -208,13 +208,13 @@ header p{max-width:620px}
    state=JSON.parse(JSON.stringify(s.state));
    if(game==='tic'){state.forEach((v,i)=>{const b=board.children[i];b.textContent=v===null?'':icons[v];b.classList.toggle('x',v===0);b.classList.toggle('o',v===1);});}
    if(game==='connect'){state.forEach((v,i)=>{const b=board.children[i];b.textContent=v===null?'':(v===0?'🔴':'🟡');b.classList.toggle('x',v===0);b.classList.toggle('o',v===1);});}
-   if(game==='memory'){memoryDeck=Array.isArray(s.memoryDeck)?s.memoryDeck.slice():memoryDeck;memoryOpened=Array.isArray(s.memoryOpened)?s.memoryOpened.slice():[];state.forEach((v,i)=>{const b=board.children[i];const visible=v.matched||memoryOpened.includes(i);b.textContent=visible?memoryDeck[i]:'✧';b.classList.toggle('win',!!v.matched);});}
+   if(game==='memory'){memoryDeck=Array.isArray(s.memoryDeck)?s.memoryDeck.slice():memoryDeck;memoryOpened=Array.isArray(s.memoryOpened)?s.memoryOpened.slice():[];lock=memoryOpened.length===2;state.forEach((v,i)=>{const b=board.children[i];const visible=v.matched||memoryOpened.includes(i);b.textContent=visible?memoryDeck[i]:'✧';b.classList.toggle('win',!!v.matched);});}
    if(game==='dots'){state.h.forEach((v,i)=>{const r=Math.floor(i/3),c=i%3;const b=board.children[r*5+(2*c+1)];if(v)b.style.background='#c6a6ff';});state.v.forEach((v,i)=>{const r=Math.floor(i/4),c=i%4;const b=board.children[(2*r+1)*5+2*c];if(v)b.style.background='#a8e6d2';});state.boxes.forEach((v,i)=>{const b=board.querySelector('[data-box="'+i+'"]');if(v!==null){b.textContent=v===0?'✦':'♥';b.style.color=v===0?'#d8b8ff':'#a8e6d2';}});}
    if(over)[...board.querySelectorAll('button')].forEach(b=>b.disabled=true);
    score();turnUI();setMessage(s.message||players[turn]+'’s turn.');remoteApplying=false;updateControls();
  }
  async function saveRoomState(){
-   if(remoteApplying||!onlineRoom||!onlineUser||onlineRoom.status!=='playing')return;
+   if(remoteApplying||!onlineRoom||!onlineUser||onlineRoom.status==='waiting')return;
    const snap=snapshot();
    const patch={game_key:game,game_state:snap,current_turn:turn,round_no:round,host_score:scores[0],guest_score:scores[1],status:over?'finished':'playing',updated_at:new Date().toISOString()};
    const {data,error}=await onlineClient.from('tlu_game_rooms').update(patch).eq('id',onlineRoom.id).select().single();
