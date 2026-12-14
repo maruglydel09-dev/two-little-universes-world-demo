@@ -39,145 +39,100 @@ footer{text-align:center;color:#9f91bd;font-size:12px;margin:22px 0 0}
 .scene .avatar{pointer-events:none}
 </style>
 </head>
-<body><main class="wrap">
-<div class="top"><div class="brand"><span class="brand-mark">✦</span> TWO LITTLE UNIVERSES</div><span class="demo">Independent demo</span></div>
-<header><h1>A little world, <span style="color:#d9bdff">for two.</span></h1><p>Two separate skies, one little portal between them. Leave a tiny sign that you were here, or spend a moment doing something together.</p></header>
-<nav class="nav" aria-label="Demo sections"><button class="tab" data-view="world" aria-pressed="true">✧ The universes</button><button class="tab" data-view="presence" aria-pressed="false">♡ Little Presence</button><button class="tab" data-view="together" aria-pressed="false">✿ Together</button></nav>
-<section class="panel" id="worldView"><div class="panel-head"><div><div class="eyebrow">Portal visits</div><h2 id="worldTitle">Your little universe</h2></div><span class="small" id="worldLabel">Lavender dusk</span></div><div class="content"><div class="scene" id="scene"><div class="stars"></div><div class="moon"></div><div class="hill"></div><div class="hill h2"></div><div class="avatar"><div class="head"></div><div class="body"></div></div><div class="avatar right"><div class="head"></div><div class="body"></div></div><button class="portal" id="portal" aria-label="Visit the other universe"><span>✧</span></button><div class="portal-caption">tap to visit the other side</div><div class="trace" id="trace">A tiny star is waiting to be left here ✦</div></div><div class="row" style="margin-top:14px"><span class="note" id="worldHint">This is your sky. The portal leads to the other universe.</span><button class="action" id="leaveTrace">Leave a little trace ✿</button></div></div></section>
-<section class="panel" id="presenceView" hidden><div class="panel-head"><div><div class="eyebrow">Little Presence</div><h2>How are you here today?</h2></div><span>♡</span></div><div class="content"><p class="note">Choose a mood and your little character will carry it into the universe. This is a local demo state.</p><div class="scene"><div class="stars"></div><div class="moon"></div><div class="hill"></div><div class="hill h2"></div><div class="avatar" id="presenceAvatar"><div class="head"></div><div class="body"></div></div><div class="trace" id="presenceLine">Just floating around in my little universe ✨</div></div><div class="status-row" id="statuses"><button class="status" data-status="Around" aria-pressed="true">☀ Around</button><button class="status" data-status="Busy" aria-pressed="false">☁ Busy</button><button class="status" data-status="Resting" aria-pressed="false">🌙 Resting</button><button class="status" data-status="Away" aria-pressed="false">✦ Away</button></div><p class="small">No notifications or live presence sync are connected.</p></div></section>
-<section class="panel" id="togetherView" hidden><div class="panel-head"><div><div class="eyebrow">Together activities</div><h2>Pick a little thing to do</h2></div><span>✿</span></div><div class="content"><p class="note">A tiny activity corner for two. Choose one to open its playable demo.</p><div class="activity-grid"><button class="activity" data-activity="draw" aria-pressed="true"><span>🎨</span><strong>Shared doodle</strong><small>Tap the tiles and make a tiny pattern.</small></button><button class="activity" data-activity="garden" aria-pressed="false"><span>🌱</span><strong>Little garden</strong><small>Plant a flower and watch the patch grow.</small></button><button class="activity" data-activity="stars" aria-pressed="false"><span>🌌</span><strong>Stargazing</strong><small>Collect a little constellation.</small></button><button class="activity" data-activity="puzzle" aria-pressed="false"><span>🧩</span><strong>Mini puzzle</strong><small>Find the matching pair of moons.</small></button></div><div class="activity-work" id="activityWork"><div class="row"><strong id="workTitle">Shared doodle</strong><button class="soft" id="clearWork">Clear</button></div><p class="note" id="workDescription">Tap any tile to add a little colour to the shared canvas.</p><div class="draw" id="drawGrid" aria-label="Doodle grid"></div></div><p class="small" style="margin-top:13px">Prototype interactions happen on this device only. Two-device live sync is not connected.</p></div></section>
-<footer>Made as a safe, standalone prototype · No accounts, messages, or private app data used.</footer>
+<body>
+<style>
+body{background:radial-gradient(ellipse at 12% 5%,#503875 0,transparent 36%),radial-gradient(ellipse at 90% 85%,#23495b 0,transparent 40%),linear-gradient(145deg,#120f22,#211a3d 58%,#101d35)}
+.wrap{max-width:980px;padding-top:22px}
+header{padding:32px 0 18px}
+header p{max-width:620px}
+.player-setup,.game-shell{background:linear-gradient(140deg,#2a2249ee,#171d39f2);border:1px solid #ffffff25;border-radius:24px;padding:18px;box-shadow:0 20px 55px #07071355}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.player-card{border:1px solid #ffffff22;border-radius:17px;padding:13px;background:#ffffff09}
+.player-card label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#cbb9e8;margin-bottom:8px}
+.player-card input{width:100%;min-width:0;color:#fff;background:#100d20;border:1px solid #ffffff25;border-radius:11px;padding:11px;font:inherit}
+.player-card input:focus{outline:2px solid #c6a6ff}
+.game-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.game-pick{border:1px solid #ffffff24;background:#ffffff09;border-radius:17px;padding:13px 10px;text-align:left;min-height:118px}
+.game-pick[aria-pressed=true]{border-color:#d6b8ff;background:#b895ff25;box-shadow:0 0 22px #c6a6ff20}
+.game-pick .emoji{font-size:25px}.game-pick strong{display:block;margin:7px 0 4px}.game-pick small{color:#c6b8df;line-height:1.4}
+.game-shell{margin-top:14px}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.game-head h2{margin:4px 0;font-size:23px}
+.turn-banner{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#100d20a8;border:1px solid #ffffff20;border-radius:15px;padding:12px 14px;margin:15px 0}
+.turn-name{font-weight:800;color:#f3d7ff}
+.scoreboard{display:flex;gap:8px;flex-wrap:wrap}
+.score-chip{border:1px solid #ffffff24;background:#ffffff0b;padding:7px 10px;border-radius:30px;font-size:12px;color:#e8dcfa}
+.board-area{display:grid;place-items:center;min-height:260px;padding:12px;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#78619b33,transparent 72%),#100d20a8;border:1px solid #ffffff1c}
+.board{display:grid;gap:8px;width:min(100%,420px)}
+.cell{aspect-ratio:1;min-width:0;border:1px solid #ffffff2b;border-radius:13px;background:#ffffff0b;color:#fff;font-size:clamp(24px,6vw,42px);font-weight:800;display:grid;place-items:center;touch-action:manipulation}
+.cell:disabled{opacity:1;cursor:default}
+.cell:active:not(:disabled){transform:scale(.96)}
+.cell.x{color:#e7c5ff;background:#9d79cf25}.cell.o{color:#a8e6d2;background:#5ebba425}
+.cell.win{border-color:#f6d99a;background:#f6d99a25;box-shadow:0 0 18px #f6d99a55}
+.game-note{color:#cbbde1;font-size:13px;line-height:1.5;margin:12px 0 0;text-align:center;min-height:22px}
+.game-buttons{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:15px}
+.game-button{border:1px solid #ffffff2b;background:#ffffff10;border-radius:30px;padding:10px 15px;color:#f5edff;font:inherit;font-size:13px}
+.game-button.primary{border:0;background:linear-gradient(120deg,#c6a6ff,#f0b8df);color:#281a40;font-weight:800}
+.pass-hint{text-align:center;color:#a99ac4;font-size:11px;margin-top:12px}
+@media(max-width:700px){.game-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.game-pick{min-height:105px}}
+@media(max-width:420px){.wrap{padding:15px 12px 30px}.players{gap:8px}.player-card{padding:10px}.player-card input{font-size:14px}.game-shell,.player-setup{padding:13px}.board-area{min-height:225px;padding:8px}}
+</style>
+<main class="wrap">
+<div class="top"><div class="brand"><span class="brand-mark">✦</span> TWO LITTLE UNIVERSES</div><span class="demo">2-player game room</span></div>
+<header><h1>Just the two of <span style="color:#d9bdff">you.</span></h1><p>A little game room for two players. Pick a game, choose your names, and take turns on the same device. Friendly rivalry encouraged. ✨</p></header>
+<section class="player-setup">
+<div class="eyebrow">Who's playing?</div>
+<div class="players" style="margin-top:12px">
+<div class="player-card"><label for="playerOne">Player one</label><input id="playerOne" maxlength="16" value="Player 1" autocomplete="off"></div>
+<div class="player-card"><label for="playerTwo">Player two</label><input id="playerTwo" maxlength="16" value="Player 2" autocomplete="off"></div>
+</div>
+</section>
+<div class="game-picks" aria-label="Choose a two-player game">
+<button class="game-pick" data-game="tic" aria-pressed="true"><span class="emoji">⭕</span><strong>Tic-Tac-Toe</strong><small>Classic 3 × 3 face-off.</small></button>
+<button class="game-pick" data-game="connect" aria-pressed="false"><span class="emoji">🔴</span><strong>Four in a Row</strong><small>Connect four before your rival.</small></button>
+<button class="game-pick" data-game="memory" aria-pressed="false"><span class="emoji">🌙</span><strong>Memory Duel</strong><small>Find pairs and earn points.</small></button>
+<button class="game-pick" data-game="dots" aria-pressed="false"><span class="emoji">✦</span><strong>Dots & Boxes</strong><small>Claim squares by drawing edges.</small></button>
+</div>
+<section class="game-shell">
+<div class="game-head"><div><div class="eyebrow">Now playing</div><h2 id="gameTitle">Tic-Tac-Toe</h2></div><span class="small" id="roundLabel">Round 1</span></div>
+<div class="turn-banner"><div><div class="small">CURRENT TURN</div><div class="turn-name" id="turnName">Player 1 · ✕</div></div><div class="scoreboard" id="scoreboard"></div></div>
+<div class="board-area"><div class="board" id="board" aria-label="Game board"></div></div>
+<p class="game-note" id="gameMessage" aria-live="polite">Player 1 goes first. Make your move!</p>
+<div class="game-buttons"><button class="game-button primary" id="newRound">New round</button><button class="game-button" id="resetScores">Reset scores</button></div>
+<p class="pass-hint">Local pass-and-play · Hand the phone over after your turn. No online connection or account needed.</p>
+</section>
+<footer>Four little games · One device · Two players</footer>
 </main>
 <script>
-const tabs=[...document.querySelectorAll('.tab')], views={world:document.getElementById('worldView'),presence:document.getElementById('presenceView'),together:document.getElementById('togetherView')};
-tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===t)));Object.entries(views).forEach(([k,v])=>v.hidden=k!==t.dataset.view)}));
-let other=false,traceIndex=0;const traces=['A tiny star is waiting to be left here ✦','A little flower says you visited 🌷','A soft footprint by the portal 👣','A tiny postcard: thought of you today 💌'];
-function setWorld(){document.getElementById('scene').classList.toggle('other',other);document.getElementById('worldTitle').textContent=other?'Their little universe':'Your little universe';document.getElementById('worldLabel').textContent=other?'Blue-green morning':'Lavender dusk';document.getElementById('worldHint').textContent=other?'You crossed over. Leave a tiny trace before heading home.':'This is your sky. The portal leads to the other universe.';document.getElementById('trace').textContent=other?'A quiet place to leave a little hello ✧':'A tiny star is waiting to be left here ✦';}
-document.getElementById('portal').addEventListener('click',()=>{other=!other;setWorld()});
-document.getElementById('leaveTrace').addEventListener('click',()=>{document.getElementById('trace').textContent=traces[traceIndex++%traces.length]});
-document.querySelectorAll('.status').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.status').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const s=b.dataset.status;const lines={Around:'Just floating around in my little universe ✨',Busy:'A little focused, but still around ☁',Resting:'Taking a soft little pause 🌙',Away:'Out exploring the stars. Back soon ✦'};document.getElementById('presenceLine').textContent=lines[s];document.getElementById('presenceAvatar').style.opacity=s==='Away'?'.45':'1';document.getElementById('presenceAvatar').style.transform=s==='Resting'?'scale(.88)':'none'}));
-const grid=document.getElementById('drawGrid');for(let i=0;i<32;i++){const b=document.createElement('button');b.className='dot';b.setAttribute('aria-label','Doodle tile '+(i+1));b.addEventListener('click',()=>b.classList.toggle('on'));grid.append(b)}
-let activity='draw';const workTitle=document.getElementById('workTitle'),desc=document.getElementById('workDescription'),work=document.getElementById('activityWork');
-function showActivity(a){activity=a;document.querySelectorAll('.activity').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.activity===a)));grid.hidden=a!=='draw';work.querySelector('.row').hidden=false;const copy={draw:['Shared doodle','Tap any tile to add a little colour to the shared canvas.'],garden:['Little garden','Plant a flower in your garden patch.'],stars:['Stargazing','Make a tiny constellation by collecting stars.'],puzzle:['Mini puzzle','Find the matching pair: tap the two moon cards.']};workTitle.textContent=copy[a][0];desc.textContent=copy[a][1];if(a==='garden'){grid.innerHTML='';for(let i=0;i<8;i++){const b=document.createElement('button');b.className='dot';b.textContent='';b.setAttribute('aria-label','Garden plot '+(i+1));b.addEventListener('click',()=>{b.classList.add('on');b.textContent='🌷'});grid.append(b)}grid.style.gridTemplateColumns='repeat(4,1fr)'}else if(a==='stars'){grid.innerHTML='';for(let i=0;i<12;i++){const b=document.createElement('button');b.className='dot';b.textContent='';b.setAttribute('aria-label','Star '+(i+1));b.addEventListener('click',()=>{b.classList.add('on');b.textContent='✦'});grid.append(b)}grid.style.gridTemplateColumns='repeat(4,1fr)'}else if(a==='puzzle'){grid.innerHTML='';grid.style.gridTemplateColumns='repeat(4,1fr)';let first=null,locked=false;['🌙','✦','☾','🌙','✦','☾','⭐','⭐'].sort(()=>Math.random()-.5).forEach((v,i)=>{const b=document.createElement('button');b.className='dot';b.textContent='?';b.addEventListener('click',()=>{if(locked||b.dataset.open)return;b.textContent=v;b.dataset.open='1';if(!first){first=b;return}if(first.textContent===v){first.classList.add('on');b.classList.add('on');first=null}else{locked=true;const prev=first;setTimeout(()=>{prev.textContent='?';b.textContent='?';delete prev.dataset.open;delete b.dataset.open;first=null;locked=false},650)}});grid.append(b)})}else{grid.innerHTML='';grid.style.gridTemplateColumns='repeat(8,1fr)';for(let i=0;i<32;i++){const b=document.createElement('button');b.className='dot';b.setAttribute('aria-label','Doodle tile '+(i+1));b.addEventListener('click',()=>b.classList.toggle('on'));grid.append(b)}}}
-document.querySelectorAll('.activity').forEach(b=>b.addEventListener('click',()=>showActivity(b.dataset.activity)));
-document.getElementById('clearWork').addEventListener('click',()=>showActivity(activity));
-showActivity('draw');setWorld();
-</script>
-<script>
 (()=>{
- const scene=document.getElementById('scene');
- const avatar=scene.querySelector('.avatar');
- const tip=document.createElement('div');tip.className='explore-tip';
- tip.innerHTML='<span class="note">Explore: tap an open spot to move your little character.</span><span class="inventory" id="starCount">✦ 0 little stars</span>';
- scene.insertAdjacentElement('afterend',tip);
- let x=24,y=65,collected=0;
- const stars=[{x:16,y:32},{x:77,y:43},{x:61,y:76}];
- function move(nx,ny){x=Math.max(5,Math.min(88,nx));y=Math.max(15,Math.min(90,ny));avatar.style.left=x+'%';avatar.style.bottom=(100-y)+'%';avatar.style.transform='scaleX(1)'}
- scene.addEventListener('click',e=>{
-   if(e.target.closest('button')||e.target.closest('.avatar'))return;
-   const r=scene.getBoundingClientRect();
-   move((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);
- });
- stars.forEach((s,i)=>{
-   const b=document.createElement('button');b.className='collectible';b.textContent='✦';
-   b.setAttribute('aria-label','Collect a little star');
-   b.style.left=s.x+'%';b.style.top=s.y+'%';
-   b.addEventListener('click',e=>{e.stopPropagation();b.remove();collected++;document.getElementById('starCount').textContent='✦ '+collected+' little star'+(collected===1?'':'s')});
-   scene.append(b);
- });
- document.addEventListener('keydown',e=>{
-   if(document.getElementById('worldView').hidden)return;
-   const step=3;
-   if(e.key==='ArrowLeft')move(x-step,y);
-   else if(e.key==='ArrowRight')move(x+step,y);
-   else if(e.key==='ArrowUp')move(x,y-step);
-   else if(e.key==='ArrowDown')move(x,y+step);
-   else return;
-   e.preventDefault();
- });
- document.getElementById('portal').addEventListener('click',()=>{
-   collected=0;document.getElementById('starCount').textContent='✦ 0 little stars';
-   scene.querySelectorAll('.collectible').forEach(n=>n.remove());
-   stars.forEach(s=>{const b=document.createElement('button');b.className='collectible';b.textContent='✦';b.setAttribute('aria-label','Collect a little star');b.style.left=s.x+'%';b.style.top=s.y+'%';b.addEventListener('click',e=>{e.stopPropagation();b.remove();collected++;document.getElementById('starCount').textContent='✦ '+collected+' little star'+(collected===1?'':'s')});scene.append(b)});
-   move(24,65);
- });
-})();
-</script>
-
-<style>
-/* Game-only polish */
-#activityWork{background:linear-gradient(145deg,#17132ceF,#292044f2);border-color:#cbb2ff55;box-shadow:inset 0 1px #ffffff12}
-.game-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.game-stat{font-size:12px;color:#f8e8b9;background:#fff1;border:1px solid #f6d99a55;border-radius:30px;padding:7px 11px}
-.game-board{margin-top:14px;min-height:170px;padding:14px;border:1px solid #ffffff20;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#78619b44,transparent 70%),#100d20aa}
-.game-help{font-size:12px;line-height:1.5;color:#cbbde1;margin:8px 0 0}
-.game-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.game-tool{border:1px solid #ffffff30;background:#ffffff0d;border-radius:30px;padding:8px 11px;font-size:12px}
-.game-tool[aria-pressed=true]{background:#d4b5ff33;border-color:#d9bdff}
-.game-grid{display:grid;gap:8px}
-.game-cell{border:1px solid #ffffff25;background:#ffffff0c;border-radius:12px;min-width:0;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(18px,4vw,27px);transition:transform .15s,background .15s;touch-action:manipulation}
-.game-cell:active{transform:scale(.94)}
-.game-cell.on{background:linear-gradient(145deg,#f5b6df66,#c6a6ff66);border-color:#e7caff;box-shadow:0 0 14px #c6a6ff44}
-.game-cell:disabled{opacity:1}
-.game-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.game-message{min-height:22px;color:#f2d9ff;font-size:13px;margin-top:10px}
-.garden-cell{background:linear-gradient(160deg,#315b4f,#203e3e)!important;border-color:#9de0b866}
-.star-cell{background:radial-gradient(circle,#ffe9a9,#bd8bdc 42%,#443466 75%)!important;border:0!important;box-shadow:0 0 18px #f7dba566}
-@media(max-width:480px){.game-board{padding:10px}.game-grid{gap:6px}.game-cell{border-radius:9px}}
-</style>
-<script>
-(()=>{
- const work=document.getElementById('activityWork');
- const grid=document.getElementById('drawGrid');
- const title=document.getElementById('workTitle');
- const desc=document.getElementById('workDescription');
- const clear=document.getElementById('clearWork');
- if(!work||!grid)return;
- let game='draw',score=0,turn=0,paint='#d8b8ff',garden=[],starsFound=0,first=null,lock=false,moves=0,matches=0;
- const palette=['#d8b8ff','#f5b6df','#a8e6d2','#f6d99a','#9bc4ff','#ffb69e'];
- const labels={draw:['Starlight canvas','Paint a little pattern together. Choose a colour, then tap the tiles.'],garden:['Moonflower garden','Grow each seed: plant it, water it, then collect the bloom.'],stars:['Wish constellation','Find all 8 hidden stars. Every star you find joins your constellation.'],puzzle:['Moon-match challenge','Find all four pairs. Try to finish in as few moves as possible.']};
- const top=document.createElement('div');top.className='game-top';
- const stat=document.createElement('span');stat.className='game-stat';
- const board=document.createElement('div');board.className='game-board';
- const tools=document.createElement('div');tools.className='game-tools';
- const actions=document.createElement('div');actions.className='game-actions';
- const message=document.createElement('div');message.className='game-message';message.setAttribute('aria-live','polite');
- grid.replaceWith(board);work.insertBefore(top,work.children[1]);top.append(title,stat);work.insertBefore(tools,board);work.insertBefore(actions,board.nextSibling);work.insertBefore(message,actions.nextSibling);
- function button(text,fn,pressed=false){const b=document.createElement('button');b.className='game-tool';b.textContent=text;b.setAttribute('aria-pressed',String(pressed));b.addEventListener('click',fn);return b}
- function fresh(){score=0;turn=0;moves=0;matches=0;starsFound=0;first=null;lock=false;garden=Array.from({length:8},()=>0);message.textContent='';tools.innerHTML='';actions.innerHTML='';board.innerHTML='';board.className='game-board';}
- function renderDraw(){
-  title.textContent=labels.draw[0];desc.textContent=labels.draw[1];stat.textContent='✦ 0 painted tiles';board.innerHTML='';board.className='game-board';
-  const colors=document.createElement('div');colors.className='game-tools';
-  palette.forEach((c,i)=>{const b=button('●',()=>{paint=c;[...colors.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)))},i===0);b.style.color=c;b.style.fontSize='19px';colors.append(b)});
-  tools.replaceChildren(colors);const g=document.createElement('div');g.className='game-grid';g.style.gridTemplateColumns='repeat(8,minmax(0,1fr))';
-  for(let i=0;i<40;i++){const b=document.createElement('button');b.className='game-cell';b.setAttribute('aria-label','Canvas tile '+(i+1));b.addEventListener('click',()=>{b.classList.toggle('on');b.style.background=b.classList.contains('on')?paint:'';b.style.borderColor=b.classList.contains('on')?paint:'';score=g.querySelectorAll('.on').length;stat.textContent='✦ '+score+' painted tiles'});g.append(b)}board.append(g);
-  actions.append(button('Clear canvas',renderDraw));message.textContent='Your canvas is blank. Make it yours ✨';
- }
- function renderGarden(){
-  title.textContent=labels.garden[0];desc.textContent=labels.garden[1];stat.textContent='🌱 0 / 8 blooms';board.innerHTML='';tools.innerHTML='';
-  const g=document.createElement('div');g.className='game-grid';g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
-  const stages=['＋','🌱','💧','🌷'];
-  garden.forEach((stage,i)=>{const b=document.createElement('button');b.className='game-cell garden-cell';b.textContent=stages[stage];b.setAttribute('aria-label','Garden plot '+(i+1)+', '+['empty','planted','watered','bloomed'][stage]);b.addEventListener('click',()=>{if(stage===3){message.textContent='This little bloom is already shining. 🌷';return}garden[i]++;b.textContent=stages[garden[i]];b.setAttribute('aria-label','Garden plot '+(i+1)+', '+['empty','planted','watered','bloomed'][garden[i]]);if(garden[i]===3){score++;stat.textContent='🌱 '+score+' / 8 blooms';message.textContent='A moonflower bloomed! Lovely work. ✨'}else message.textContent=['','A seed is tucked in. Give it a drink!','It has been watered. One more little moment…'][garden[i]];if(score===8)message.textContent='Your whole moonflower patch is blooming! 🌷🌷'});g.append(b)});board.append(g);
-  actions.append(button('Start a fresh garden',renderGarden));message.textContent='Each plot needs three little steps: plant → water → bloom.';
- }
- function renderStars(){
-  title.textContent=labels.stars[0];desc.textContent=labels.stars[1];stat.textContent='✦ '+starsFound+' / 8 wishes';board.innerHTML='';tools.innerHTML='';
-  const g=document.createElement('div');g.className='game-grid';g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
-  const order=[2,6,0,5,1,7,3,4];
-  order.forEach((v,i)=>{const b=document.createElement('button');b.className='game-cell';b.textContent='·';b.setAttribute('aria-label','Hidden star '+(i+1));b.addEventListener('click',()=>{if(b.disabled)return;b.disabled=true;b.classList.add('on','star-cell');b.textContent='✦';starsFound++;stat.textContent='✦ '+starsFound+' / 8 wishes';message.textContent=['A wish found you. ✨','That one was hiding well!','The sky is getting brighter.'][starsFound%3];if(starsFound===8)message.textContent='Constellation complete! You found every little wish. 🌌'});g.append(b)});board.append(g);
-  actions.append(button('Scatter the stars again',renderStars));message.textContent='Tap the quiet spaces to reveal the stars.';
- }
- function renderPuzzle(){
-  title.textContent=labels.puzzle[0];desc.textContent=labels.puzzle[1];stat.textContent='♡ 0 / 4 pairs · 0 moves';board.innerHTML='';tools.innerHTML='';first=null;lock=false;moves=0;matches=0;
-  const vals=['🌙','🌸','⭐','🪐','🌙','🌸','⭐','🪐'].sort(()=>Math.random()-.5);
-  const g=document.createElement('div');g.className='game-grid';g.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
-  vals.forEach(v=>{const b=document.createElement('button');b.className='game-cell';b.textContent='?';b.dataset.symbol=v;b.setAttribute('aria-label','Hidden matching card');b.addEventListener('click',()=>{if(lock||b.disabled||b===first)return;b.textContent=v;b.classList.add('on');moves++;if(!first){first=b;stat.textContent='♡ '+matches+' / 4 pairs · '+moves+' moves';return}const prev=first;first=null;if(prev.dataset.symbol===v){prev.disabled=b.disabled=true;matches++;stat.textContent='♡ '+matches+' / 4 pairs · '+moves+' moves';message.textContent='A little match! ✨';if(matches===4)message.textContent='All four pairs found in '+moves+' moves. Moon-match master! 🌙'}else{lock=true;message.textContent='Not quite. Try another pair.';setTimeout(()=>{prev.textContent=b.textContent='?';prev.classList.remove('on');b.classList.remove('on');lock=false},700)}});g.append(b)});board.append(g);
-  actions.append(button('Shuffle and play again',renderPuzzle));message.textContent='Flip two cards at a time and remember where each symbol lives.';
- }
- function start(which){game=which;fresh();const meta=labels[which];title.textContent=meta[0];desc.textContent=meta[1];if(which==='draw')renderDraw();if(which==='garden')renderGarden();if(which==='stars')renderStars();if(which==='puzzle')renderPuzzle()}
- document.querySelectorAll('.activity').forEach(b=>{b.addEventListener('click',()=>start(b.dataset.activity))});
- clear.addEventListener('click',()=>start(game));
- start('draw');
+ const $=id=>document.getElementById(id);
+ const board=$('board'),message=$('gameMessage'),turnName=$('turnName'),scoreboard=$('scoreboard');
+ let game='tic',players=['Player 1','Player 2'],turn=0,round=1,scores=[0,0],state=[],over=false,first=null,lock=false;
+ const icons=['✕','◯'];
+ const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ function names(){players=[$('playerOne').value.trim()||'Player 1',$('playerTwo').value.trim()||'Player 2'];}
+ function score(){scoreboard.innerHTML='';players.forEach((p,i)=>{const s=document.createElement('span');s.className='score-chip';s.textContent=(i===0?'✕ ':'◯ ')+p+': '+scores[i];scoreboard.append(s)});$('roundLabel').textContent='Round '+round;}
+ function turnUI(){turnName.textContent=players[turn]+' · '+(game==='tic'?icons[turn]:game==='connect'?(turn===0?'🔴':'🟡'):game==='memory'?'🃏':turn===0?'💜':'💚');}
+ function setMessage(t){message.textContent=t}
+ function setupGrid(cols){board.innerHTML='';board.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'}
+ function end(winner){over=true;if(winner===null){setMessage('It’s a draw! No points this round.');}else{scores[winner]++;score();setMessage(players[winner]+' wins this round! ✨');}turnName.textContent=winner===null?'Round complete':'Winner: '+players[winner];[...board.children].forEach(b=>b.disabled=true)}
+ function newRound(){names();turn=0;over=false;first=null;lock=false;round++;score();turnUI();if(game==='tic')tic();if(game==='connect')connect();if(game==='memory')memory();if(game==='dots')dots();setMessage(players[0]+' starts this round!');}
+ function choose(g){game=g;document.querySelectorAll('.game-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.game===g)));const titles={tic:'Tic-Tac-Toe',connect:'Four in a Row',memory:'Memory Duel',dots:'Dots & Boxes'};$('gameTitle').textContent=titles[g];round=0;newRound();}
+ function next(){turn=1-turn;turnUI();}
+ function tic(){state=Array(9).fill(null);setupGrid(3);state.forEach((_,i)=>{const b=cell('');b.addEventListener('click',()=>{if(over||state[i])return;state[i]=turn;b.textContent=icons[turn];b.classList.add(turn===0?'x':'o');const line=wins.find(w=>w.every(n=>state[n]===turn));if(line){line.forEach(n=>board.children[n].classList.add('win'));end(turn)}else if(state.every(v=>v!==null))end(null);else{next();setMessage(players[turn]+'’s turn.')}})})}
+ function connect(){state=Array(42).fill(null);setupGrid(7);for(let i=0;i<42;i++){const b=cell('');b.addEventListener('click',()=>{if(over)return;const col=i%7;let slot=-1;for(let row=5;row>=0;row--){const n=row*7+col;if(state[n]===null){slot=n;break}}if(slot<0)return;state[slot]=turn;const target=board.children[slot];target.textContent=turn===0?'🔴':'🟡';target.classList.add(turn===0?'x':'o');if(connectWin(slot,turn)){end(turn)}else if(state.every(v=>v!==null))end(null);else{next();setMessage(players[turn]+'’s turn. Choose a column.')}})}}
+ function connectWin(pos,p){const r=Math.floor(pos/7),c=pos%7;for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let count=1;for(const dir of [-1,1]){let rr=r+dr*dir,cc=c+dc*dir;while(rr>=0&&rr<6&&cc>=0&&cc<7&&state[rr*7+cc]===p){count++;rr+=dr*dir;cc+=dc*dir}}if(count>=4)return true}return false}
+ function memory(){const symbols=['🌙','🌸','⭐','🪐','🍓','🦋'];const deck=[...symbols,...symbols].sort(()=>Math.random()-.5);state=deck.map(()=>({symbol:null,matched:false}));setupGrid(4);let opened=[];deck.forEach((v,i)=>{const b=cell('✧');b.addEventListener('click',()=>{if(over||lock||state[i].matched||opened.includes(i))return;b.textContent=v;state[i].symbol=v;opened.push(i);if(opened.length===2){lock=true;setTimeout(()=>{const [a,z]=opened;if(deck[a]===deck[z]){state[a].matched=state[z].matched=true;scores[turn]++;score();board.children[a].classList.add('win');board.children[z].classList.add('win');setMessage(players[turn]+' found a pair! Play again.');if(state.every(x=>x.matched)){over=true;const winner=scores[0]===scores[1]?null:scores[0]>scores[1]?0:1;setMessage(winner===null?'It’s a tie! Both memory masters.':players[winner]+' wins the memory duel! ✨');turnName.textContent='Game complete'}}else{board.children[a].textContent=board.children[z].textContent='✧';next();setMessage(players[turn]+'’s turn. Find a matching pair.')}opened=[];lock=false},650)}})})}
+ function dots(){const n=3;state={h:Array(12).fill(false),v:Array(12).fill(false),boxes:Array(9).fill(null)};setupGrid(5);board.style.gridTemplateRows='repeat(5,42px)';for(let r=0;r<5;r++){for(let c=0;c<5;c++){if(r%2===0&&c%2===0){const d=document.createElement('div');d.textContent='•';d.style.display='grid';d.style.placeItems='center';d.style.color='#e8d8ff';d.style.fontSize='24px';board.append(d)}else if(r%2===0){const idx=(r/2)*3+(c-1)/2;const b=edge('h',idx);board.append(b)}else if(c%2===0){const idx=((r-1)/2)*4+c/2;const b=edge('v',idx);board.append(b)}else{const d=document.createElement('div');d.className='cell';d.style.border='0';d.style.background='transparent';d.dataset.box=((r-1)/2)*3+(c-1)/2;board.append(d)}}}}
+ function edge(type,idx){const b=document.createElement('button');b.className='cell';b.textContent='';b.style.aspectRatio='auto';b.style.height='12px';b.style.borderRadius='7px';b.style.background='#ffffff18';b.addEventListener('click',()=>{if(over||state[type][idx])return;state[type][idx]=true;b.style.background=turn===0?'#c6a6ff':'#a8e6d2';let claimed=0;if(type==='h'){const row=Math.floor(idx/3),col=idx%3;[row*3+col,(row-1)*3+col].forEach(box=>{if(box>=0&&box<9&&boxComplete(box)){claim(box);claimed++}})}else{const row=Math.floor(idx/4),col=idx%4;[row*3+col,(row)*3+col-1].forEach(box=>{if(box>=0&&box<9&&boxComplete(box)){claim(box);claimed++}})}if(state.boxes.every(x=>x!==null)){over=true;const winner=scores[0]===scores[1]?null:scores[0]>scores[1]?0:1;if(winner!==null)scores[winner]++;score();setMessage(winner===null?'The boxes are tied!':' '+players[winner]+' wins Dots & Boxes!');turnName.textContent='Game complete'}else if(claimed){score();setMessage(players[turn]+' claimed a box and gets another turn!')}else{next();setMessage(players[turn]+'’s turn. Draw an edge.')}});return b}
+ function boxComplete(i){const r=Math.floor(i/3),c=i%3;return state.h[r*3+c]&&state.h[(r+1)*3+c]&&state.v[r*4+c]&&state.v[r*4+c+1]}
+ function claim(i){if(state.boxes[i]!==null)return;state.boxes[i]=turn;const el=board.querySelector('[data-box="'+i+'"]');el.textContent=turn===0?'✦':'♥';el.style.color=turn===0?'#d8b8ff':'#a8e6d2';scores[turn]++}
+ function cell(txt){const b=document.createElement('button');b.className='cell';b.textContent=txt;board.append(b);return b}
+ $('newRound').addEventListener('click',newRound);
+ $('resetScores').addEventListener('click',()=>{scores=[0,0];round=0;newRound()});
+ document.querySelectorAll('.game-pick').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.game)));
+ $('playerOne').addEventListener('change',()=>{names();score();turnUI()});$('playerTwo').addEventListener('change',()=>{names();score();turnUI()});
+ choose('tic');
 })();
 </script>
 </body></html>
