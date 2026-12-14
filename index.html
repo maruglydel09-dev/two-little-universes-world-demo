@@ -211,7 +211,7 @@ header p{max-width:620px}
    if(game==='memory'){memoryDeck=Array.isArray(s.memoryDeck)?s.memoryDeck.slice():memoryDeck;memoryOpened=Array.isArray(s.memoryOpened)?s.memoryOpened.slice():[];lock=memoryOpened.length===2;state.forEach((v,i)=>{const b=board.children[i];const visible=v.matched||memoryOpened.includes(i);b.textContent=visible?memoryDeck[i]:'✧';b.classList.toggle('win',!!v.matched);});}
    if(game==='dots'){state.h.forEach((v,i)=>{const r=Math.floor(i/3),c=i%3;const b=board.children[r*5+(2*c+1)];if(v)b.style.background='#c6a6ff';});state.v.forEach((v,i)=>{const r=Math.floor(i/4),c=i%4;const b=board.children[(2*r+1)*5+2*c];if(v)b.style.background='#a8e6d2';});state.boxes.forEach((v,i)=>{const b=board.querySelector('[data-box="'+i+'"]');if(v!==null){b.textContent=v===0?'✦':'♥';b.style.color=v===0?'#d8b8ff':'#a8e6d2';}});}
    if(over)[...board.querySelectorAll('button')].forEach(b=>b.disabled=true);
-   score();turnUI();setMessage(s.message||players[turn]+'’s turn.');remoteApplying=false;updateControls();
+   score();turnUI();setMessage(s.message||players[turn]+'’s turn.');updateControls();remoteApplying=false;
  }
  async function saveRoomState(){
    if(remoteApplying||!onlineRoom||!onlineUser||onlineRoom.status==='waiting')return;
@@ -223,7 +223,7 @@ header p{max-width:620px}
  }
  async function applyRoomRow(row){
    if(!row)return;onlineRoom=row;
-   if(row.updated_at&&lastSeenAt&&row.updated_at<=lastSeenAt){updateControls();return;}
+   if(row.updated_at&&lastSeenAt&&row.updated_at<=lastSeenAt){return;}
    lastSeenAt=row.updated_at||lastSeenAt;
    if(row.game_state)renderSnapshot(row.game_state);
    $('roomStatusText').textContent=row.status==='waiting'?'Waiting for the other player to join…':row.status==='finished'?'Round finished — start a new round when you’re ready.':'Both players connected · live match';
