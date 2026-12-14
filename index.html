@@ -27,6 +27,17 @@ header{padding:34px 0 20px;text-align:center}h1{font-size:clamp(30px,5vw,52px);l
 footer{text-align:center;color:#9f91bd;font-size:12px;margin:22px 0 0}
 @media(max-width:620px){.wrap{padding:18px 14px 34px}.scene{min-height:330px}.content{padding:15px}.panel-head{padding:18px 16px 0}.activity-grid{grid-template-columns:1fr 1fr}.activity{padding:13px}.avatar{left:15%}.avatar.right{right:14%}.portal{width:100px;height:150px}.trace{max-width:90%;font-size:11px}}
 </style>
+
+<style>
+.scene{touch-action:manipulation;cursor:crosshair}
+.avatar{transition:left .35s ease,bottom .35s ease,transform .25s ease}
+.explore-tip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.collectible{position:absolute;z-index:6;border:0;background:#fff2c9;color:#553c72;width:38px;height:38px;border-radius:50%;box-shadow:0 0 18px #fff2c9aa;display:grid;place-items:center;font-size:19px;animation:twinkle 1.8s ease-in-out infinite alternate}
+.collectible:active{transform:scale(.8)}
+@keyframes twinkle{to{filter:brightness(1.5);box-shadow:0 0 26px #fff2c9}}
+.inventory{font-size:12px;color:#f8e8b9;border:1px solid #f8e8b955;border-radius:30px;padding:7px 11px;background:#17132d88}
+.scene .avatar{pointer-events:none}
+</style>
 </head>
 <body><main class="wrap">
 <div class="top"><div class="brand"><span class="brand-mark">✦</span> TWO LITTLE UNIVERSES</div><span class="demo">Independent demo</span></div>
@@ -51,4 +62,45 @@ function showActivity(a){activity=a;document.querySelectorAll('.activity').forEa
 document.querySelectorAll('.activity').forEach(b=>b.addEventListener('click',()=>showActivity(b.dataset.activity)));
 document.getElementById('clearWork').addEventListener('click',()=>showActivity(activity));
 showActivity('draw');setWorld();
-</script></body></html>
+</script>
+<script>
+(()=>{
+ const scene=document.getElementById('scene');
+ const avatar=scene.querySelector('.avatar');
+ const tip=document.createElement('div');tip.className='explore-tip';
+ tip.innerHTML='<span class="note">Explore: tap an open spot to move your little character.</span><span class="inventory" id="starCount">✦ 0 little stars</span>';
+ scene.insertAdjacentElement('afterend',tip);
+ let x=24,y=65,collected=0;
+ const stars=[{x:16,y:32},{x:77,y:43},{x:61,y:76}];
+ function move(nx,ny){x=Math.max(5,Math.min(88,nx));y=Math.max(15,Math.min(90,ny));avatar.style.left=x+'%';avatar.style.bottom=(100-y)+'%';avatar.style.transform='scaleX(1)'}
+ scene.addEventListener('click',e=>{
+   if(e.target.closest('button')||e.target.closest('.avatar'))return;
+   const r=scene.getBoundingClientRect();
+   move((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);
+ });
+ stars.forEach((s,i)=>{
+   const b=document.createElement('button');b.className='collectible';b.textContent='✦';
+   b.setAttribute('aria-label','Collect a little star');
+   b.style.left=s.x+'%';b.style.top=s.y+'%';
+   b.addEventListener('click',e=>{e.stopPropagation();b.remove();collected++;document.getElementById('starCount').textContent='✦ '+collected+' little star'+(collected===1?'':'s')});
+   scene.append(b);
+ });
+ document.addEventListener('keydown',e=>{
+   if(document.getElementById('worldView').hidden)return;
+   const step=3;
+   if(e.key==='ArrowLeft')move(x-step,y);
+   else if(e.key==='ArrowRight')move(x+step,y);
+   else if(e.key==='ArrowUp')move(x,y-step);
+   else if(e.key==='ArrowDown')move(x,y+step);
+   else return;
+   e.preventDefault();
+ });
+ document.getElementById('portal').addEventListener('click',()=>{
+   collected=0;document.getElementById('starCount').textContent='✦ 0 little stars';
+   scene.querySelectorAll('.collectible').forEach(n=>n.remove());
+   stars.forEach(s=>{const b=document.createElement('button');b.className='collectible';b.textContent='✦';b.setAttribute('aria-label','Collect a little star');b.style.left=s.x+'%';b.style.top=s.y+'%';b.addEventListener('click',e=>{e.stopPropagation();b.remove();collected++;document.getElementById('starCount').textContent='✦ '+collected+' little star'+(collected===1?'':'s')});scene.append(b)});
+   move(24,65);
+ });
+})();
+</script>
+</body></html>
