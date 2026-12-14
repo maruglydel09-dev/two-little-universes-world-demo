@@ -142,7 +142,7 @@ showActivity('draw');setWorld();
  const tools=document.createElement('div');tools.className='game-tools';
  const actions=document.createElement('div');actions.className='game-actions';
  const message=document.createElement('div');message.className='game-message';message.setAttribute('aria-live','polite');
- grid.replaceWith(board);work.insertBefore(top,work.children[1]);top.append(title,stat);work.insertBefore(tools,board);work.insertBefore(actions,message);work.insertBefore(message,board.nextSibling);
+ grid.replaceWith(board);work.insertBefore(top,work.children[1]);top.append(title,stat);work.insertBefore(tools,board);work.insertBefore(actions,board.nextSibling);work.insertBefore(message,actions.nextSibling);
  function button(text,fn,pressed=false){const b=document.createElement('button');b.className='game-tool';b.textContent=text;b.setAttribute('aria-pressed',String(pressed));b.addEventListener('click',fn);return b}
  function fresh(){score=0;turn=0;moves=0;matches=0;starsFound=0;first=null;lock=false;garden=Array.from({length:8},()=>0);message.textContent='';tools.innerHTML='';actions.innerHTML='';board.innerHTML='';board.className='game-board';}
  function renderDraw(){
